@@ -58,6 +58,12 @@ def test_unknown_properties_and_invalid_keywords(kwargs: Any):
         rule("p", **kwargs)
 
 
+@pytest.mark.parametrize("kwargs", [{"color": "bleu"}, {"font_weight": "1001"}, {"font_size": "-2px"}])
+def test_value_validation_is_available_for_existing_stylesheets(kwargs: Any):
+    sheet = StyleSheet(rules=(rule("p", **kwargs),))
+    assert sheet.validate_css()[0].severity == "error"
+
+
 @pytest.mark.parametrize("value", [True, None, float("nan"), float("inf"), "", "  ", "</STYLE >"])
 def test_invalid_values(value: Any):
     with pytest.raises(ValidationError):
