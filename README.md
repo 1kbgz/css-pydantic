@@ -67,6 +67,58 @@ restored = StyleSheet.model_validate_json(sheet.model_dump_json())
 assert restored.css() == sheet.css()
 ```
 
+## Typed typography and CSS input
+
+In a report, we might want to reuse the same font family at several sizes.
+`Font.from_css()` reads the shorthand, and `TextStyle` lets us choose which
+properties to apply. `FontFamily` distinguishes the font named `"serif"` from
+the generic family `serif`.
+
+```python
+from css_pydantic import Font, Length, SelectorList, TextDecoration, TextStyle, rule
+
+font = Font.from_css('16px/1.45 "Source Serif 4", serif')
+heading = TextStyle(
+    font_family=font.family,
+    font_size=Length(value=18, unit="px"),
+    text_decoration=TextDecoration.from_css("underline overline wavy #5246bf 0.08em"),
+)
+title = rule(SelectorList.from_css(".report-title, h1"), *heading.to_declarations())
+```
+
+`TextStyle.to_declarations()` expands text decoration to its four longhands.
+All declarations share the same `important` flag. `DeclarationBlock.from_css()`
+preserves repeated properties, mixed priorities and the order of shorthands
+and longhands.
+
+## Parse and validate a stylesheet
+
+`StyleSheet.from_css()` reads style rules and `@media` groups, optionally
+inside one outer `@scope`. The parser checks selector and media query
+structure and rejects nested style rules and other at-rules.
+
+```python
+from css_pydantic import StyleSheet, coverage_report
+
+sheet = StyleSheet.from_css("p { font-size: -2px; color: var(--ink); }")
+issues = sheet.validate_css()
+assert [issue.severity for issue in issues] == ["error", "deferred"]
+report = coverage_report(sheet)
+css_again = sheet.to_css()
+```
+
+Typed values validate on construction. For existing string inputs, `rule()`
+keeps its keyword checks. `validate_css()` checks the resulting declarations
+against the available grammars for keywords, typography, colors, margins and
+sizes. It reports invalid values, substitutions that require the browser, and
+unsupported grammars separately. `coverage_report()` counts each group.
+
+Rendering preserves declaration order, duplicates, priority and custom
+property spelling. Whitespace and comments may change. The underlying
+`tinycss2` parser can close an unfinished block or token without reporting
+an error. The existing JSON fields for `Declaration`, `Rule`, `Media` and
+`StyleSheet` are unchanged.
+
 ## Update the catalog
 
 Run `make develop` and `python tools/generate.py` from a checkout.

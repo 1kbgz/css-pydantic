@@ -4,7 +4,29 @@ from typing import Literal
 
 from typing_extensions import TypedDict
 
-Value = str | int | float
+from .values import (
+    Color,
+    CSSValue,
+    Expression,
+    Font,
+    FontFamily,
+    FontSize,
+    FontStyle,
+    FontWeight,
+    HexColor,
+    Length,
+    LineHeight,
+    Percentage,
+    Spacing,
+    SystemFont,
+    TextDecoration,
+    TextDecorationLine,
+    TextTransform,
+    Var,
+)
+
+Scalar = str | int | float
+Value = Scalar | CSSValue
 Global = Literal["inherit", "initial", "revert", "revert-layer", "unset"]
 
 
@@ -319,11 +341,11 @@ class Properties(TypedDict, total=False):
     aspect_ratio: Value
     backdrop_filter: Value
     backface_visibility: Literal["visible", "hidden"] | Global | str
-    background: Value
+    background: Scalar | Color | HexColor | Var
     background_attachment: Value
     background_blend_mode: Value
     background_clip: Value
-    background_color: Value
+    background_color: Scalar | Color | HexColor | Var
     background_image: Value
     background_origin: Value
     background_position: Value
@@ -458,7 +480,7 @@ class Properties(TypedDict, total=False):
     clip: Value
     clip_path: Value
     clip_rule: Literal["nonzero", "evenodd"] | Global | str
-    color: Value
+    color: Scalar | Color | HexColor | Var
     color_interpolation: Value
     color_interpolation_filters: Value
     color_scheme: Value
@@ -648,18 +670,18 @@ class Properties(TypedDict, total=False):
     float_: Literal["left", "right", "none", "inline-start", "inline-end"] | Global | str
     flood_color: Value
     flood_opacity: Value
-    font: Value
-    font_family: Value
+    font: Scalar | Font | SystemFont | Var
+    font_family: Scalar | FontFamily | Var
     font_feature_settings: Value
     font_kerning: Literal["auto", "normal", "none"] | Global | str
     font_language_override: Value
     font_optical_sizing: Literal["auto", "none"] | Global | str
     font_palette: Value
-    font_size: Value
+    font_size: Scalar | FontSize | Length | Percentage | Expression | Var
     font_size_adjust: Value
     font_smooth: Value
     font_stretch: Value
-    font_style: Value
+    font_style: Scalar | FontStyle | Var
     font_synthesis: Value
     font_synthesis_position: Literal["auto", "none"] | Global | str
     font_synthesis_small_caps: Literal["auto", "none"] | Global | str
@@ -674,7 +696,7 @@ class Properties(TypedDict, total=False):
     font_variant_numeric: Value
     font_variant_position: Literal["normal", "sub", "super"] | Global | str
     font_variation_settings: Value
-    font_weight: Value
+    font_weight: Scalar | FontWeight | Expression | Var
     font_width: Value
     forced_color_adjust: Literal["auto", "none", "preserve-parent-color"] | Global | str
     frame_sizing: Literal["auto", "content-width", "content-height", "content-block-size", "content-inline-size"] | Global | str
@@ -698,7 +720,7 @@ class Properties(TypedDict, total=False):
     grid_template_columns: Value
     grid_template_rows: Value
     hanging_punctuation: Value
-    height: Value
+    height: Scalar | Length | Percentage | Expression | Var
     hyphenate_character: Value
     hyphenate_limit_chars: Value
     hyphens: Literal["none", "manual", "auto"] | Global | str
@@ -727,28 +749,28 @@ class Properties(TypedDict, total=False):
     justify_self: Value
     justify_tracks: Value
     left: Value
-    letter_spacing: Value
+    letter_spacing: Scalar | Spacing | Length | Percentage | Expression | Var
     lighting_color: Value
     line_break: Literal["auto", "loose", "normal", "strict", "anywhere"] | Global | str
     line_clamp: Value
-    line_height: Value
+    line_height: Scalar | LineHeight | Length | Percentage | Expression | Var
     line_height_step: Value
     link_parameters: Value
     list_style: Value
     list_style_image: Value
     list_style_position: Literal["inside", "outside"] | Global | str
     list_style_type: Value
-    margin: Value
+    margin: Scalar | Length | Percentage | Expression | Var
     margin_block: Value
     margin_block_end: Value
     margin_block_start: Value
-    margin_bottom: Value
+    margin_bottom: Scalar | Length | Percentage | Expression | Var
     margin_inline: Value
     margin_inline_end: Value
     margin_inline_start: Value
-    margin_left: Value
-    margin_right: Value
-    margin_top: Value
+    margin_left: Scalar | Length | Percentage | Expression | Var
+    margin_right: Scalar | Length | Percentage | Expression | Var
+    margin_top: Scalar | Length | Percentage | Expression | Var
     margin_trim: Value
     marker: Value
     marker_end: Value
@@ -931,20 +953,20 @@ class Properties(TypedDict, total=False):
     text_box_edge: Value
     text_box_trim: Literal["none", "trim-start", "trim-end", "trim-both"] | Global | str
     text_combine_upright: Value
-    text_decoration: Value
-    text_decoration_color: Value
+    text_decoration: Scalar | TextDecoration | Var
+    text_decoration_color: Scalar | Color | HexColor | Var
     text_decoration_inset: Value
-    text_decoration_line: Value
+    text_decoration_line: Scalar | TextDecorationLine | Var
     text_decoration_skip: Value
     text_decoration_skip_ink: Literal["auto", "all", "none"] | Global | str
     text_decoration_style: Literal["solid", "double", "dotted", "dashed", "wavy"] | Global | str
-    text_decoration_thickness: Value
+    text_decoration_thickness: Scalar | Length | Percentage | Expression | Var
     text_emphasis: Value
     text_emphasis_color: Value
     text_emphasis_position: Value
     text_emphasis_style: Value
     text_fit: Value
-    text_indent: Value
+    text_indent: Scalar | Length | Percentage | Expression | Var
     text_justify: Literal["auto", "inter-character", "inter-word", "none"] | Global | str
     text_orientation: Literal["mixed", "upright", "sideways"] | Global | str
     text_overflow: Value
@@ -952,7 +974,7 @@ class Properties(TypedDict, total=False):
     text_shadow: Value
     text_size_adjust: Value
     text_spacing_trim: Literal["space-all", "normal", "space-first", "trim-start"] | Global | str
-    text_transform: Value
+    text_transform: Scalar | TextTransform | Var
     text_underline_offset: Value
     text_underline_position: Value
     text_wrap: Value
@@ -997,11 +1019,11 @@ class Properties(TypedDict, total=False):
     white_space: Value
     white_space_collapse: Literal["collapse", "preserve", "preserve-breaks", "preserve-spaces", "break-spaces"] | Global | str
     widows: Value
-    width: Value
+    width: Scalar | Length | Percentage | Expression | Var
     will_change: Value
     window_drag: Literal["none", "move"] | Global | str
     word_break: Literal["normal", "break-all", "keep-all", "break-word", "auto-phrase"] | Global | str
-    word_spacing: Value
+    word_spacing: Scalar | Spacing | Length | Percentage | Expression | Var
     word_wrap: Literal["normal", "break-word"] | Global | str
     writing_mode: Literal["horizontal-tb", "vertical-rl", "vertical-lr", "sideways-rl", "sideways-lr"] | Global | str
     x: Value
